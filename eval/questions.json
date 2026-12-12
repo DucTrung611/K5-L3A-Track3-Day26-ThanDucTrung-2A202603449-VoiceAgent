@@ -4,7 +4,7 @@
   {"question": "cho em hỏi làm passport trực tuyến được không ạ", "expect": "Làm hộ chiếu online qua mạng được không?"},
   {"question": "đi làm hộ chiếu thì phải mang theo giấy tờ gì", "expect": "Làm hộ chiếu cần mang theo hồ sơ giấy tờ gì?"},
   {"question": "to khai xin cap ho chieu la mau nao", "expect": "Tờ khai đề nghị cấp hộ chiếu dùng mẫu nào?"},
-  {"question": "ảnh thẻ nộp hộ chiếu cỡ mấy, nền màu gì", "expect": "Ảnh thẻ chân dung làm hộ chiếu có yêu cầu gì?"},
+  {"question": "ảnh thẻ nộp hộ chiếu cỡ mấy, nền màu gì", "expect": "Ảnh thẻ làm hộ chiếu cần kích thước và màu nền thế nào?"},
   {"question": "làm hộ chiếu mới tốn bao nhiêu tiền", "expect": "Lệ phí làm hộ chiếu mới hết bao nhiêu tiền?"},
   {"question": "hộ chiếu rách hỏng làm lại mất phí bao nhiêu", "expect": "Lệ phí cấp lại hộ chiếu bị hỏng hoặc bị mất?"},
   {"question": "trả lệ phí hộ chiếu qua mạng được không", "expect": "Đóng lệ phí hộ chiếu bằng cách nào?"},

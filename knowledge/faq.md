@@ -21,7 +21,7 @@ Hồ sơ gồm một bộ: tờ khai đề nghị cấp hộ chiếu, hai ảnh 
 ## Tờ khai đề nghị cấp hộ chiếu dùng mẫu nào?
 Người từ đủ 14 tuổi trở lên dùng mẫu tờ khai TK01. Trẻ em dưới 14 tuổi dùng mẫu TK01a. Hai mẫu này ban hành kèm Thông tư 69 năm 2026 của Bộ Công an.
 
-## Ảnh thẻ chân dung làm hộ chiếu có yêu cầu gì?
+## Ảnh thẻ làm hộ chiếu cần kích thước và màu nền thế nào?
 Ảnh chụp không quá 6 tháng, cỡ 4 nhân 6 xăng ti mét, nền trắng. Mặt nhìn thẳng, đầu để trần, rõ mặt và rõ hai tai, không đeo kính, trang phục chỉnh tề.
 
 ## Lệ phí làm hộ chiếu mới hết bao nhiêu tiền?

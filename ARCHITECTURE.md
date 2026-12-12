@@ -50,9 +50,9 @@ nó được gắn vào `PipelineWorker` qua `observers=[...]` và chỉ quan s�
 | Thành phần | Provider / model | Tham số chính | Lý do chọn |
 | --- | --- | --- | --- |
 | STT | OpenAI `gpt-4o-transcribe` | `AGENT_LANGUAGE=vi` | Một key OpenAI cho cả pipeline; nhận dạng tiếng Việt tốt, xem lỗi STT ở `docs/EVALUATION.md` |
-| LLM | OpenAI `gpt-4.1-mini` | `LLM_TEMPERATURE`, `LLM_MAX_TOKENS` (giá trị chốt ở mục 4) | Có function calling, token đầu nhanh; temperature thấp để bám tài liệu |
+| LLM | OpenAI `gpt-4.1-mini` | `LLM_TEMPERATURE=0.3`, `LLM_MAX_TOKENS=300` | Có function calling, gọi tool đúng ở mọi câu trong phạm vi của #2; giảm xuống 0.2 / 150 (#3) không làm câu ngắn hơn hay nhanh hơn |
 | TTS | OpenAI `gpt-realtime-2.1-mini` | `TTS_VOICE=marin`, `TTS_SPEED=1.0` | Giọng tiếng Việt rõ, streaming nên phát được ngay câu đầu |
-| VAD / turn-taking | Silero VAD + smart-turn của Pipecat | `VAD_STOP_SECS` (chốt ở mục 4), `VAD_CONFIDENCE=0.7`, `ALLOW_INTERRUPTIONS=true` | TODO |
+| VAD / turn-taking | Silero VAD + smart-turn của Pipecat | `VAD_STOP_SECS=0.6`, `VAD_CONFIDENCE=0.7`, `ALLOW_INTERRUPTIONS=true` | 0.2 cắt lượt khi người dùng ngập ngừng (#3), 0.6 giữ trọn lượt (#1 và câu 17 khi đánh giá); chậm thêm 0.4s, nhỏ hơn dao động STT |
 | Knowledge base | 18 mục, nguồn: thủ tục hành chính Bộ Công an (Báo Điện tử Chính phủ 14/7/2026, Công an tỉnh An Giang) và Luật 49/2019/QH14 | `KB_TOP_K=3`, `KB_MIN_SCORE=0.2` | Ngưỡng 0.2 cho retrieval 91% (20/22), 4/4 câu ngoài phạm vi bị từ chối (`voice-agent eval`) |
 
 ## 3. Grounding và an toàn
@@ -77,7 +77,9 @@ flowchart TD
 - **System prompt** (`prompts.py::build_system_prompt`): luôn trả lời tiếng Việt; cấm markdown,
   emoji, bảng, gạch đầu dòng; tối đa 3 câu ngắn; **bắt buộc gọi `search_knowledge` trước mọi câu
   hỏi kiến thức** và chỉ dùng thông tin tool trả về; `found=false` thì nói câu từ chối cố định rồi
-  gợi ý chủ đề khác; câu mơ hồ thì hỏi lại một câu ngắn.
+  gợi ý chủ đề khác; câu mơ hồ thì hỏi lại một câu ngắn. Sau tuning thêm quy tắc: tài liệu có
+  nhiều mức hoặc nhiều trường hợp thì nói đủ kèm căn cứ, không tự chọn một mức, không suy đoán
+  "mới nhất", "sắp tăng" (sửa lỗi câu lệ phí ở cấu hình #0 và #1).
 - **Persona** (`AGENT_PERSONA`): chỉ thêm giọng điệu và ranh giới phạm vi (visa, căn cước, thủ tục
   khác → nói rõ và gợi ý liên hệ cơ quan phụ trách). Không đưa kiến thức vào persona.
 - **Tool** (`tools.py::search_knowledge`): trả `found=false` và `results=[]` khi không mục nào đạt
@@ -136,11 +138,11 @@ temperature 0.2 không làm câu ngắn hơn hay nhanh hơn. Tổ hợp chốt �
 
 | Tình huống | Hành vi mong muốn | Đã kiểm tra? |
 | --- | --- | --- |
-| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | Offline: 4/4 câu `expect=null` có `found=false` (`voice-agent eval`). Bằng giọng: TODO |
-| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn | TODO |
-| Người dùng ngắt lời | Bot dừng phát ngay, nghe câu mới; lượt bot bị cắt được ghi `interrupted=true` trong transcript. Dùng tai nghe để bot không tự ngắt vì tiếng loa | TODO |
-| Provider lỗi 401/429/timeout | `voice-agent check --online` báo key sai (HTTP 401) hoặc hết quota (HTTP 429) trước khi chạy; `voice-agent run` dừng ngay nếu thiếu key | TODO |
-| Người dùng im lặng lâu | Bot chờ, không tự nói (chưa làm bài nâng cao D) | TODO |
+| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | Offline: 4/4 câu `expect=null` có `found=false` (`voice-agent eval`). Bằng giọng: ✅ 4/4 (giá vàng, thời tiết, visa Nhật, kết hôn với người nước ngoài; `docs/EVALUATION.md` #19–22), không câu nào nêu thông tin ngoài KB |
+| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn | ⚠️ Một phần: cấu hình #1, STT ra "Bánh mất hộ chiếu" → bot hỏi "bánh mất hộ chiếu là gì"; cấu hình #3, "Cháu rồi thì có làm sao không?" → bot hỏi lại. Nhưng khi đánh giá, #18 STT ra "bị chưa từ chối" thì bot trả lời luôn, sai tài liệu (`docs/EVALUATION.md` mục 4) |
+| Người dùng ngắt lời | Bot dừng phát ngay, nghe câu mới; lượt bot bị cắt được ghi `interrupted=true` trong transcript. Dùng tai nghe để bot không tự ngắt vì tiếng loa | ✅ Cấu hình #0: hai lượt bot bị ngắt (`interrupted=true`) khi có tiếng người dùng/ồn lúc bot đang nói. Khi đánh giá: chen "Thôi, mình hỏi lệ phí" lúc bot đang xử lý câu quy trình → log `broadcasting interruption`, bot bỏ câu cũ, trả lời lệ phí. Ngắt lúc bot đang phát tiếng có trong video demo |
+| Provider lỗi 401/429/timeout | `voice-agent check --online` báo key sai (HTTP 401) hoặc hết quota (HTTP 429) trước khi chạy; `voice-agent run` dừng ngay nếu thiếu key | ✅ 401: chạy `check --online` với key giả qua biến môi trường → "key bị từ chối (HTTP 401)", exit 1. 429 và timeout: chưa tái hiện được, chỉ có xử lý trong code (`cli.ping_provider`) |
+| Người dùng im lặng lâu | Bot chờ, không tự nói (chưa làm bài nâng cao D) | ✅ Phiên `af25a33b`: im lặng 15 giây (12:46:57 → 12:47:12), bot không nói gì |
 
 ## 6. Reproducibility
 
@@ -148,5 +150,11 @@ temperature 0.2 không làm câu ngắn hơn hay nhanh hơn. Tổ hợp chốt �
 - Model: STT `gpt-4o-transcribe`, LLM `gpt-4.1-mini`, TTS `gpt-realtime-2.1-mini` voice `marin`.
 - Lệnh: `voice-agent check --online` → `voice-agent run` → mở <http://localhost:7860/client>;
   sau phiên: `voice-agent latency logs/transcript-*.jsonl`.
-- Retrieval offline: `voice-agent eval` → 91% (20/22).
-- Phần cứng/mạng khi đo latency: TODO
+- Retrieval offline: `voice-agent eval` → 91% (20/22). Bằng giọng: 15/18 đúng, 4/4 từ chối đúng,
+  latency TB 5.08s (`docs/EVALUATION.md`).
+- Phần cứng/mạng khi đo latency: laptop AMD Ryzen 7 5700U, 16 GB RAM, Windows 11 Pro; Wi-Fi 6
+  (Intel AX200, link 1.2 Gbps), server chạy local tại `localhost`, gọi API OpenAI qua Internet.
+  Không đo băng thông hay ping tới OpenAI. Trình duyệt Chrome, micro qua tai nghe.
+- Cấu hình chốt: `.env.example` + `VAD_STOP_SECS=0.6` (các giá trị khác giữ nguyên).
+- Log đo: `logs/run-cfg0..3.log`, `logs/run-final.log` và transcript các phiên `a15d1738`,
+  `16f0dbe1`, `9913dd4e`, `e75a0d4c`, `af25a33b` (không commit, nằm trong `.gitignore`).

@@ -16,14 +16,15 @@ Cập nhật 12/12/2026 (domain đã chốt: **thủ tục cấp hộ chiếu ph
 | `eval/questions.json` | ✅ 22 câu, 4 ngoài phạm vi, 91% (20/22) | Đạt với `KB_MIN_SCORE=0.2` như CI |
 | Bonus C (`latency.py`, `voice-agent latency`) | ✅ Code + 12 test | Dùng `UserBotLatencyObserver` có sẵn của Pipecat |
 | `ruff` + `pytest` | ✅ Sạch, 65 test qua | |
-| `ARCHITECTURE.md` | 🟡 Đã điền phần lấy từ code | Còn TODO: số đo tuning, "Đã kiểm tra?", phần cứng/mạng |
-| `docs/EVALUATION.md` | 🟡 Mục 1 + phân tích retrieval xong | Còn TODO: kết quả giọng nói, tổng hợp, latency trước/sau |
+| CP4 tuning | ✅ 4 cấu hình đo thật | Chốt #2 + `VAD_STOP_SECS=0.6` |
+| CP5 đánh giá bằng giọng | ✅ 22 câu, phiên `af25a33b` | 15/18 đúng, 4/4 từ chối, latency TB 5.08s |
+| `ARCHITECTURE.md` | ✅ Hết TODO | |
+| `docs/EVALUATION.md` | ✅ Hết TODO | Gồm số trước/sau của bonus C |
 | `report/README.md` | 🟡 Đã điền người nộp, domain, khai báo AI | Còn link video |
 | `TEAM.md` | — | Làm cá nhân thì để nguyên |
 
-**Việc còn lại cần bạn làm** (theo thứ tự): điền key → `voice-agent check --online` → chạy 4
-cấu hình ở CP4, mỗi cấu hình lưu log và gửi `logs/` cho Claude → nói 22 câu eval với cấu hình
-chốt → quay video, tải Drive, gửi link → Claude điền phần TODO còn lại từ log thật.
+**Việc còn lại cần bạn làm:** quay video demo có cảnh ngắt lời lúc bot đang nói → tải Drive
+→ dán link vào `report/README.md` → push → kiểm tra CI xanh → nộp LMS.
 
 ## 1. Nguyên tắc bắt buộc (đọc trước khi làm)
 
