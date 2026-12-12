@@ -1,34 +1,61 @@
-# Knowledge base mẫu — Voice Agent cơ bản
+# Thủ tục cấp hộ chiếu phổ thông ở trong nước — FAQ
 
-Mỗi mục bắt đầu bằng "## Câu hỏi". Phần bên dưới là câu trả lời mà agent được phép dùng.
-Học viên thay file này bằng tài liệu của domain mình chọn (tối thiểu 15 mục).
+Nguồn: thủ tục "Cấp hộ chiếu phổ thông ở trong nước (thực hiện tại Công an cấp tỉnh)" theo
+Quyết định 4245/QĐ-BCA-QLXNC ngày 1/7/2026, đăng trên Báo Điện tử Chính phủ ngày 14/7/2026
+(xaydungchinhsach.chinhphu.vn) và Cổng thông tin Công an tỉnh An Giang (congan.angiang.gov.vn);
+thời hạn hộ chiếu và báo mất theo Luật Xuất cảnh, nhập cảnh của công dân Việt Nam số
+49/2019/QH14 (sửa đổi 2023, 2025). Câu trả lời viết lại để đọc thành tiếng.
 
-## Voice agent là gì?
-Voice agent là hệ thống trò chuyện bằng giọng nói: nghe người dùng nói, hiểu ý định, có thể gọi công cụ để lấy thông tin, rồi trả lời lại bằng giọng nói theo thời gian thực.
+## Ai được cấp hộ chiếu phổ thông?
+Công dân Việt Nam từ đủ 14 tuổi trở lên được cấp hộ chiếu phổ thông gắn chíp điện tử hoặc không gắn chíp. Trẻ em dưới 14 tuổi chỉ được cấp hộ chiếu phổ thông không gắn chíp điện tử.
 
-## Pipeline cascade STT LLM TTS hoạt động như thế nào?
-Pipeline cascade gồm ba bước nối tiếp. Speech-to-Text chuyển giọng nói thành văn bản, mô hình ngôn ngữ LLM đọc văn bản và tạo câu trả lời, sau đó Text-to-Speech đọc câu trả lời thành giọng nói. Ưu điểm là dễ thay từng thành phần và dễ debug.
+## Nộp hồ sơ làm hộ chiếu ở cơ quan nào?
+Bạn nộp hồ sơ tại cơ quan Quản lý xuất nhập cảnh Công an cấp tỉnh. Làm hộ chiếu lần đầu thì nộp ở tỉnh nơi thường trú hoặc tạm trú. Nếu có thẻ căn cước công dân thì được nộp ở cơ quan Quản lý xuất nhập cảnh Công an tỉnh nào thuận tiện nhất.
 
-## Speech-to-Text STT là gì?
-Speech-to-Text, hay nhận dạng giọng nói, là mô hình chuyển âm thanh thành văn bản. Ví dụ Whisper, GPT-4o Transcribe hoặc Deepgram Nova. Chất lượng STT ảnh hưởng trực tiếp tới việc agent hiểu đúng câu hỏi.
+## Làm hộ chiếu online qua mạng được không?
+Được. Bạn nộp hồ sơ trực tuyến trên Cổng dịch vụ công quốc gia. Giấy tờ nộp trực tuyến phải là bản chứng thực điện tử, nếu không thì phải gửi giấy tờ đó qua dịch vụ bưu chính theo thông báo của hệ thống.
 
-## Text-to-Speech TTS là gì?
-Text-to-Speech là mô hình tổng hợp giọng nói từ văn bản. Có thể chỉnh giọng đọc, tốc độ và phong cách. TTS dạng streaming giúp phát âm thanh ngay khi có câu đầu tiên, giảm thời gian chờ.
+## Làm hộ chiếu cần mang theo hồ sơ giấy tờ gì?
+Hồ sơ gồm một bộ: tờ khai đề nghị cấp hộ chiếu, hai ảnh chân dung, và hộ chiếu gần nhất nếu đã từng được cấp và còn giá trị. Khi nộp, bạn xuất trình thẻ căn cước công dân, thẻ căn cước, căn cước điện tử hoặc hộ chiếu còn giá trị. Giấy tờ đã có trong cơ sở dữ liệu nhà nước thì không phải nộp lại.
 
-## VAD phát hiện giọng nói là gì?
-VAD, viết tắt của Voice Activity Detection, xác định lúc nào người dùng đang nói và lúc nào im lặng. Dự án này dùng Silero VAD. Tham số stop secs quyết định im lặng bao lâu thì coi là người dùng đã nói xong.
+## Tờ khai đề nghị cấp hộ chiếu dùng mẫu nào?
+Người từ đủ 14 tuổi trở lên dùng mẫu tờ khai TK01. Trẻ em dưới 14 tuổi dùng mẫu TK01a. Hai mẫu này ban hành kèm Thông tư 69 năm 2026 của Bộ Công an.
 
-## Độ trễ latency trong voice agent là gì?
-Độ trễ là khoảng thời gian từ lúc người dùng ngừng nói đến lúc nghe được âm thanh đầu tiên của bot. Hội thoại tự nhiên cần độ trễ dưới khoảng một giây. Độ trễ gồm thời gian chờ VAD, STT, thời gian ra token đầu tiên của LLM và thời gian ra âm thanh đầu tiên của TTS.
+## Ảnh thẻ chân dung làm hộ chiếu có yêu cầu gì?
+Ảnh chụp không quá 6 tháng, cỡ 4 nhân 6 xăng ti mét, nền trắng. Mặt nhìn thẳng, đầu để trần, rõ mặt và rõ hai tai, không đeo kính, trang phục chỉnh tề.
 
-## Làm sao để giảm độ trễ?
-Có thể giảm stop secs của VAD, chọn model LLM nhỏ và nhanh, giới hạn số token trả lời, dùng TTS streaming và đặt server gần người dùng. Đổi lại, stop secs quá nhỏ sẽ dễ cắt ngang khi người dùng ngập ngừng.
+## Lệ phí làm hộ chiếu mới hết bao nhiêu tiền?
+Theo Thông tư 64 năm 2025 của Bộ Tài chính, áp dụng đến hết ngày 31 tháng 12 năm 2026, lệ phí cấp hộ chiếu là 100 nghìn đồng một cuốn. Theo Thông tư 28 năm 2026 của Bộ Tài chính, mức lệ phí là 200 nghìn đồng một cuốn. Bạn nên xem mức đang áp dụng trên Cổng dịch vụ công khi nộp hồ sơ.
 
-## Barge-in hay ngắt lời là gì?
-Barge-in là khả năng người dùng nói chen ngang khi bot đang nói. Khi phát hiện người dùng nói, bot dừng phát âm thanh và lắng nghe câu mới. Trong dự án này bật tắt bằng biến ALLOW INTERRUPTIONS.
+## Lệ phí cấp lại hộ chiếu bị hỏng hoặc bị mất?
+Cấp lại hộ chiếu do bị hỏng hoặc bị mất có lệ phí 200 nghìn đồng một cuốn theo Thông tư 64 năm 2025, áp dụng đến hết ngày 31 tháng 12 năm 2026. Theo Thông tư 28 năm 2026, mức này là 400 nghìn đồng một cuốn.
 
-## Function calling giúp gì cho voice agent?
-Function calling cho phép LLM gọi công cụ như tra cứu tài liệu, kiểm tra đơn hàng hay đặt lịch. Nhờ vậy câu trả lời dựa trên dữ liệu thật thay vì mô hình tự đoán, giảm hiện tượng bịa thông tin.
+## Đóng lệ phí hộ chiếu bằng cách nào?
+Lệ phí được thu khi hồ sơ đã đủ và được viết giấy hẹn. Bạn có thể thanh toán trực tuyến qua đường dẫn gửi bằng tin nhắn hoặc thư điện tử, và nhận biên lai điện tử.
 
-## Pipecat là gì?
-Pipecat là framework mã nguồn mở bằng Python để xây dựng voice agent thời gian thực. Pipecat ghép các thành phần như transport, STT, LLM, TTS thành một pipeline và hỗ trợ nhiều nhà cung cấp dịch vụ khác nhau.
+## Thời gian chờ cấp hộ chiếu là mấy ngày?
+Không quá 8 ngày làm việc, tính từ khi cơ quan Quản lý xuất nhập cảnh Công an tỉnh nhận đủ hồ sơ và bạn đã nộp lệ phí thành công. Nộp trực tuyến cũng là 8 ngày làm việc.
+
+## Nhận hộ chiếu qua bưu điện được không?
+Được. Bạn nhận hộ chiếu trực tiếp tại nơi nộp hồ sơ theo ngày hẹn, hoặc đăng ký nhận qua dịch vụ bưu chính và trả phí chuyển phát.
+
+## Giờ làm việc tiếp nhận hồ sơ hộ chiếu trong tuần?
+Nộp hồ sơ từ thứ Hai đến thứ Sáu, và sáng thứ Bảy ở những đơn vị có tiếp nhận vào sáng thứ Bảy. Nhận kết quả từ thứ Hai đến thứ Sáu. Không làm việc vào ngày Tết và ngày lễ.
+
+## Quy trình làm thủ tục cấp hộ chiếu gồm mấy bước?
+Có bốn bước. Một, chuẩn bị hồ sơ. Hai, nộp hồ sơ trực tiếp hoặc trực tuyến. Ba, cán bộ kiểm tra hồ sơ, chụp ảnh và lấy vân tay nếu làm hộ chiếu gắn chíp lần đầu, rồi viết giấy hẹn và thu lệ phí. Bốn, nhận hộ chiếu theo ngày hẹn.
+
+## Hộ chiếu có giá trị sử dụng trong mấy năm?
+Hộ chiếu của người từ đủ 14 tuổi trở lên có thời hạn 10 năm. Hộ chiếu của trẻ em dưới 14 tuổi có thời hạn 5 năm. Hộ chiếu phổ thông không được gia hạn, hết hạn thì làm hộ chiếu mới.
+
+## Làm hộ chiếu cho con nhỏ dưới 14 tuổi cần gì?
+Người đại diện theo pháp luật khai và ký tờ khai mẫu TK01a, kèm bản sao giấy tờ chứng minh là người đại diện. Nếu trẻ chưa có số định danh cá nhân thì nộp thêm bản sao giấy khai sinh. Trẻ dưới 14 tuổi chỉ được cấp hộ chiếu không gắn chíp.
+
+## Hộ chiếu gắn chíp điện tử khác gì loại thường?
+Hộ chiếu gắn chíp điện tử chỉ cấp cho người từ đủ 14 tuổi trở lên. Khi làm hộ chiếu gắn chíp lần đầu, cán bộ sẽ chụp ảnh và thu thập vân tay của bạn ngay lúc nộp hồ sơ.
+
+## Mất hộ chiếu thì phải làm gì?
+Trong vòng 48 giờ kể từ khi phát hiện mất, bạn nộp đơn báo mất cho cơ quan Quản lý xuất nhập cảnh, Công an xã phường gần nhất, đơn vị kiểm soát xuất nhập cảnh tại cửa khẩu, hoặc cơ quan đại diện Việt Nam nếu đang ở nước ngoài. Khi xin cấp lại, nộp kèm đơn báo mất hoặc giấy xác nhận đã báo mất.
+
+## Hồ sơ hộ chiếu bị thiếu hoặc bị từ chối thì sao?
+Nếu hồ sơ chưa đủ, cán bộ sẽ hướng dẫn bạn bổ sung. Nếu bạn thuộc trường hợp chưa được cấp giấy tờ xuất nhập cảnh theo Điều 21 của Luật Xuất cảnh, nhập cảnh, cơ quan sẽ từ chối bằng văn bản và nêu rõ lý do.
