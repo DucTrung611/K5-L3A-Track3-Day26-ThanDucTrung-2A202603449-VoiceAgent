@@ -127,6 +127,7 @@ Lệnh offline hữu ích (không cần mic, không gọi API):
 ```bash
 voice-agent ask "độ trễ là gì"     # xem tool search_knowledge trả gì
 voice-agent eval                   # retrieval accuracy trên eval/questions.json
+voice-agent latency logs/transcript-*.jsonl   # latency TB / p90 các phiên đã chạy
 ```
 
 ## 3. Tuỳ chỉnh bằng `.env`
@@ -154,8 +155,9 @@ src/voice_agent/
 ├── services.py    # factory STT / LLM / TTS / VAD theo provider
 ├── bot.py         # pipeline Pipecat + transcript
 ├── evaluation.py  # đánh giá retrieval offline
-└── cli.py         # voice-agent check | ask | eval | run | submission-check
-knowledge/faq.md   # tài liệu — bạn thay bằng domain của mình
+├── latency.py     # bài nâng cao C: ghi latency từng lượt vào transcript
+└── cli.py         # voice-agent check | ask | eval | run | latency | submission-check
+knowledge/faq.md   # tài liệu domain: thủ tục cấp hộ chiếu phổ thông (18 mục)
 eval/questions.json
 ARCHITECTURE.md    # bạn hoàn thiện
 docs/EVALUATION.md # bạn hoàn thiện

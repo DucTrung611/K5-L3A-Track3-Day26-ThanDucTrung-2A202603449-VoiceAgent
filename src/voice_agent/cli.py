@@ -1,16 +1,19 @@
-"""CLI: voice-agent {check, ask, eval, run, submission-check}."""
+"""CLI: voice-agent {check, ask, eval, run, latency, submission-check}."""
 
 from __future__ import annotations
 
 import argparse
+import glob
 import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 from .config import PROJECT_ROOT, ConfigError, load_config
 from .evaluation import accuracy, load_cases, run_eval
 from .knowledge import KnowledgeBase
+from .latency import read_latencies, summarize
 from .tools import search_knowledge
 
 EVAL_PATH = PROJECT_ROOT / "eval" / "questions.json"
@@ -129,6 +132,34 @@ def cmd_run(args: argparse.Namespace) -> int:
     return subprocess.call(cmd, env=os.environ.copy())
 
 
+def _expand_paths(patterns: list[str]) -> list[Path]:
+    """PowerShell/cmd không tự mở rộng ``*``; tự glob để lệnh chạy giống nhau trên mọi OS."""
+    paths: list[Path] = []
+    for pattern in patterns:
+        matches = sorted(glob.glob(pattern)) if glob.has_magic(pattern) else [pattern]
+        paths.extend(Path(m) for m in matches)
+    return paths
+
+
+def cmd_latency(args: argparse.Namespace) -> int:
+    paths = _expand_paths(args.paths)
+    missing = [p for p in paths if not p.is_file()]
+    if not paths or missing:
+        print(f"✗ Không tìm thấy file: {', '.join(map(str, missing)) or ' '.join(args.paths)}")
+        return 1
+    values = read_latencies(paths)
+    if not values:
+        print("✗ Chưa có số đo latency (chạy voice-agent run và hỏi vài câu trước).")
+        return 1
+    stats = summarize(values)
+    print(f"{len(paths)} file, {stats.count} lượt")
+    print(
+        f"Latency trung bình {stats.mean:.2f}s · p50 {stats.p50:.2f}s · "
+        f"p90 {stats.p90:.2f}s · max {stats.max:.2f}s"
+    )
+    return 0
+
+
 def has_video_link(text: str) -> bool:
     """Có link file Google Drive không (chỉ kiểm tra dạng link, không kiểm tra quyền xem)."""
     return DRIVE_FILE_LINK.search(text) is not None
@@ -218,6 +249,10 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--host", default="localhost")
     run.add_argument("--port", type=int, default=7860)
     run.set_defaults(func=cmd_run)
+
+    lat = sub.add_parser("latency", help="Latency trung bình và p90 từ transcript JSONL")
+    lat.add_argument("paths", nargs="+", help="vd: logs/transcript-*.jsonl")
+    lat.set_defaults(func=cmd_latency)
 
     sub.add_parser("submission-check", help="Checklist trước khi nộp bài").set_defaults(
         func=cmd_submission_check
