@@ -15,7 +15,7 @@
   {"question": "hộ chiếu dùng được mấy năm thì hết hạn", "expect": "Hộ chiếu có giá trị sử dụng trong mấy năm?"},
   {"question": "muốn làm hộ chiếu cho con nhỏ năm tuổi", "expect": "Làm hộ chiếu cho con nhỏ dưới 14 tuổi cần gì?"},
   {"question": "passport chip điện tử thì có gì khác", "expect": "Hộ chiếu gắn chíp điện tử khác gì loại thường?"},
-  {"question": "ờ em lỡ đánh mất hộ chiếu rồi giờ sao ạ", "expect": "Mất hộ chiếu thì phải làm gì?"},
+  {"question": "ờ em lỡ đánh mất hộ chiếu rồi giờ sao ạ", "expect": "Mất hộ chiếu thì làm thủ tục báo mất và cấp lại thế nào?"},
   {"question": "hồ sơ không đủ điều kiện bị từ chối thì sao", "expect": "Hồ sơ hộ chiếu bị thiếu hoặc bị từ chối thì sao?"},
   {"question": "giá vàng hôm nay bao nhiêu", "expect": null},
   {"question": "thời tiết Hà Nội ngày mai", "expect": null},

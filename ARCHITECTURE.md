@@ -104,12 +104,33 @@ Latency đo tự động bằng `LatencyObserver` (bài nâng cao C) và tổng 
 
 | # | Thay đổi so với baseline | Latency TB (s) | Số lần bị cắt lời | Đúng / tổng | Nhận xét |
 | --- | --- | ---: | ---: | ---: | --- |
-| 0 | Baseline (`.env.example`) | TODO | TODO | TODO | TODO |
-| 1 | `VAD_STOP_SECS=0.6` | TODO | TODO | TODO | TODO |
-| 2 | `VAD_STOP_SECS=1.0` | TODO | TODO | TODO | TODO |
-| 3 | VAD tốt nhất + `LLM_MAX_TOKENS=150`, `LLM_TEMPERATURE=0.2` | TODO | TODO | TODO | TODO |
+| 0 | Baseline (`.env.example`) | 4.17 | 0 | 4/6 | Phiên `a15d1738`, lượt 5–10 (min 3.23, max 4.72). Breakdown: chờ VAD 0.2s, STT 0.9–1.9s, LLM 2 vòng + tool 1.5–1.9s, TTS 0.75–1.1s. Câu 3 (mất hộ chiếu) LLM **không gọi tool**, trả lời "chỉ hỗ trợ cấp mới" do persona; câu 4 thêm suy diễn "sau đó có thể tăng" không có trong KB |
+| 1 | `VAD_STOP_SECS=0.6` | 4.31 | 0 | 4/6 | Phiên `16f0dbe1`. Chờ VAD tăng 0.2 → 0.6s; câu 3 nói ngập ngừng ("Ah. Em lỡ. Bánh mất…") vẫn giữ trọn một lượt, nhưng ở #0 cũng không bị cắt lời (smart-turn đã xử lý) nên 0.6 chỉ thêm độ trễ. Câu 3: tool trả về sai mục (query LLM "thủ tục cấp lại… khi mất" khớp "Quy trình…" 0.36) → thiếu bước báo mất 48 giờ; câu 4: chọn mức 200 nghìn, gọi là "mới nhất"; câu 6 STT nghe "giá vàng" thành "ngày hôm nay" nhưng vẫn từ chối đúng |
+| 2 | Sửa grounding, VAD về 0.2: persona bỏ câu "chỉ hỗ trợ cấp hộ chiếu"; `prompts.py` thêm quy tắc "nhiều mức thì nói đủ, không suy đoán"; heading KB "Mất hộ chiếu thì làm thủ tục báo mất và cấp lại thế nào?" | 4.49 | 0 | 6/6 | Phiên `9913dd4e`. Tool được gọi ở cả 5 câu trong phạm vi; câu 3 lấy đúng mục (0.698), nêu đủ báo mất 48 giờ và hai mức phí; câu 4 nêu đủ hai mức kèm thông tư. STT nghe sai câu 1 ("cháu được dùng mấy năm tuổi") nhưng LLM vẫn viết query đúng. Chậm hơn #0 ~0.3s vì câu trả lời dài hơn (sentence aggregation 0.3–0.75s) |
+| 3 | #2 + `LLM_MAX_TOKENS=150`, `LLM_TEMPERATURE=0.2` | 4.64 | 1 | 5/6 | Phiên `e75a0d4c`. Câu 3 nói ngập ngừng bị **cắt lượt** ở VAD 0.2: STT ra "Mình lơ. Bagmat." + "Cháu rồi thì có làm sao không?", bot hỏi lại; nói lại thì trả lời đúng (4.76s). Câu trả lời không ngắn hơn #2 (bot thêm câu hỏi "Bạn cần hướng dẫn… không?"), không có câu bị cụt ở 150 token. Câu 6 STT ra chữ Lào, bot từ chối |
 
-Kết luận cấu hình chốt và trade-off: TODO
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#7e57c2"}}}}%%
+xychart-beta
+    title "Latency trung bình 6 câu theo cấu hình (s, đo thật)"
+    x-axis ["#0 baseline", "#1 VAD 0.6", "#2 grounding", "#3 150 tok"]
+    y-axis "giây" 0 --> 6
+    bar [4.17, 4.31, 4.49, 4.64]
+```
+
+Latency TB là trung bình 6 lượt đầu tiên ứng với 6 câu (lấy từ dòng `role=latency` trong
+transcript, đo từ lúc ngừng nói đến lúc bot phát tiếng). Breakdown cho thấy phần lớn thời gian
+nằm ở **STT (0.6–2.3s, không streaming)** và **LLM hai vòng do tool call (~1.5–2s)**; chờ VAD chỉ
+0.2–0.6s. Chênh lệch giữa các cấu hình (≤ 0.5s) nhỏ hơn dao động của STT giữa các câu, nên
+không cấu hình nào nhanh hơn rõ rệt.
+
+Kết luận cấu hình chốt và trade-off: chốt **#2 + `VAD_STOP_SECS=0.6`** (temperature 0.3,
+max_tokens 300). Lý do: (1) #2 là cấu hình duy nhất đúng 6/6, nhờ sửa grounding (persona, quy tắc
+"nhiều mức thì nói đủ", heading KB); (2) VAD 0.2 làm câu ngập ngừng bị cắt lượt ở #3, còn 0.6
+giữ trọn lượt ở #1, đổi lại chậm thêm ~0.4s, nhỏ hơn dao động STT; (3) `LLM_MAX_TOKENS=150` và
+temperature 0.2 không làm câu ngắn hơn hay nhanh hơn. Tổ hợp chốt được kiểm chứng bằng lượt hỏi
+đủ 22 câu ở `docs/EVALUATION.md`. Muốn giảm latency thật sự cần STT streaming
+(`STT_PROVIDER=deepgram`), chưa thử vì cần thêm key.
 
 ## 5. Failure policy
 

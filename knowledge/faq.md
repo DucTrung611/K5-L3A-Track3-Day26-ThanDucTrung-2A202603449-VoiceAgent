@@ -54,7 +54,7 @@ Người đại diện theo pháp luật khai và ký tờ khai mẫu TK01a, kè
 ## Hộ chiếu gắn chíp điện tử khác gì loại thường?
 Hộ chiếu gắn chíp điện tử chỉ cấp cho người từ đủ 14 tuổi trở lên. Khi làm hộ chiếu gắn chíp lần đầu, cán bộ sẽ chụp ảnh và thu thập vân tay của bạn ngay lúc nộp hồ sơ.
 
-## Mất hộ chiếu thì phải làm gì?
+## Mất hộ chiếu thì làm thủ tục báo mất và cấp lại thế nào?
 Trong vòng 48 giờ kể từ khi phát hiện mất, bạn nộp đơn báo mất cho cơ quan Quản lý xuất nhập cảnh, Công an xã phường gần nhất, đơn vị kiểm soát xuất nhập cảnh tại cửa khẩu, hoặc cơ quan đại diện Việt Nam nếu đang ở nước ngoài. Khi xin cấp lại, nộp kèm đơn báo mất hoặc giấy xác nhận đã báo mất.
 
 ## Hồ sơ hộ chiếu bị thiếu hoặc bị từ chối thì sao?
