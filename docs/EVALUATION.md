@@ -87,7 +87,7 @@ flowchart LR
     E1["❌ #6 Từ chối nhầm<br/>câu hỏi ảnh thẻ"] -->|nguyên nhân| C1["Retrieval: query LLM dùng<br/>'kích thước', KB không có từ này"]
     C1 -->|đã sửa| F1["Heading 'Ảnh thẻ… cần kích thước<br/>và màu nền thế nào?' → 0.75"]
     E2["❌ #18 Trả lời trái tài liệu"] -->|nguyên nhân| C2["STT 'bị chưa từ chối'<br/>+ LLM bỏ qua tool"]
-    C2 -->|đề xuất| F2["Bắt gọi tool mỗi lượt kiến thức<br/>(tool_choice / prompt)"]
+    C2 -->|đã sửa| F2["Prompt: gọi lại tool mỗi câu,<br/>STT lạ thì hỏi lại → phiên 92459406"]
     E3["⏱️ Latency 5.08s"] -->|nguyên nhân| C3["STT không streaming 0.8–2.4s<br/>+ LLM 2 vòng do tool"]
     C3 -->|đề xuất| F3["STT streaming (Deepgram)"]
 
@@ -108,9 +108,10 @@ flowchart LR
    từ chối", và LLM trả lời luôn mà không gọi tool, lặp lại chữ "chưa từ chối" thành một khẳng
    định sai. Đây là câu duy nhất có thông tin trái KB. Cùng kiểu "không gọi tool" còn ở #14, #15,
    #17: các câu này đúng vì mục liên quan đã nằm trong kết quả tool của lượt trước, nhưng #15 vì
-   thế thiếu ý. **Đề xuất:** buộc gọi tool ở mỗi lượt hỏi kiến thức (`tool_choice` hoặc thêm vào
-   prompt "mỗi câu hỏi mới đều gọi lại tool, kể cả khi đã có thông tin trước đó"), và hỏi lại khi
-   STT ra câu khó hiểu.
+   thế thiếu ý. **Đã sửa** trong `prompts.py` (không dùng `tool_choice="required"` vì lượt LLM
+   thứ hai sau khi có kết quả tool cũng sẽ bị ép gọi tool, lặp vô hạn): mỗi câu hỏi kiến thức mới
+   đều gọi lại `search_knowledge`; câu nhận dạng có từ lạ, vô nghĩa thì hỏi lại, không đoán rồi
+   khẳng định. Test: `test_system_prompt_rules_from_voice_evaluation`. Kết quả sau khi sửa ở mục 6.
 3. **Latency 5.08s, cao hơn mức hội thoại tự nhiên (~1s).** Breakdown của observer: STT
    `gpt-4o-transcribe` không streaming mất 0.8–2.4s, LLM chạy hai vòng (gọi tool rồi trả lời)
    ~1.5–2s, TTS 0.5–1s, chờ VAD 0.6s. Câu ngoài phạm vi không gọi tool nhanh hơn rõ (3.74s so với
@@ -139,3 +140,22 @@ So sánh hai cách đo trên **cùng 22 lượt** của phiên `af25a33b`:
 Kết luận: cộng TTFB đánh giá thấp latency khoảng 29% (3.93 so với 5.08s), và p90 lệch nhiều
 hơn (4.72 so với 6.75s). Các số trong bảng tuning (`ARCHITECTURE.md` mục 4) đều lấy từ cách đo
 tự động.
+
+## 6. Sau khi sửa prompt — phiên kiểm chứng và quay video
+
+Phiên `92459406` (cấu hình chốt + prompt mới, cũng là phiên quay video demo trong
+`report/README.md`). 8 lượt, `voice-agent latency`: trung bình 4.89s, p90 5.68s.
+
+| Lượt | STT nghe được | Bot | Tool | Đối chiếu trước khi sửa |
+| --- | --- | --- | --- | --- |
+| 1 | "Anh trẻ, anh thèm hộ cho cơm ấy." | Mời nói rõ hơn câu hỏi về hộ chiếu | — | Trước: #18 STT sai → bot khẳng định sai. Sau: **hỏi lại** ✅ |
+| 2 | "Anh thề hộ chiếu của mình." | Hỏi lại: cấp lại khi mất hay hỏng? | — | Hỏi lại thay vì đoán ✅ |
+| 3 | Làm hộ chiếu mới tốn bao nhiêu tiền? | Hai mức 100/200 nghìn kèm thông tư | ✅ 0.537 | Đúng như #7 ✅ |
+| 4 | "Làm **hội chợ** mới tốn bao nhiêu tiền?" | "Bạn hỏi về làm hộ chiếu đúng không?…" | — | STT sai → **hỏi lại** ✅ |
+| 5 | Làm hộ chiếu mới. | Hai mức 100/200 nghìn | ✅ | **Gọi lại tool** dù lượt 3 đã có kết quả (trước: #14, #15, #17 dùng lại kết quả cũ) ✅ |
+| 6 | Giá vàng hôm nay bao nhiêu? | Không có trong tài liệu, mời hỏi về hộ chiếu | — | Từ chối đúng 🚫 |
+| 7 | Quy trình làm hộ chiếu gồm những bước nào? | Bốn bước… **bị ngắt** (`interrupted=true`) | ✅ | Bot bắt đầu nói 18:35:15.263, người dùng chen 18:35:20.441, bot dừng 18:35:20.445 (4 ms) ✅ |
+| 8 | "Tôi thôi thôi. Cho tôi biết thời gian về. Giao hộ chiếu…" | Không quá 8 ngày làm việc; nhận trực tiếp hoặc bưu chính | ✅ 0.65 | Trả lời câu mới sau khi ngắt ✅ |
+
+Chưa nói lại riêng câu #6 (ảnh thẻ) và #18 bằng giọng sau khi sửa; #6 đã kiểm chứng offline
+(query "kích thước ảnh thẻ làm hộ chiếu và màu nền" → đúng mục, 0.75).

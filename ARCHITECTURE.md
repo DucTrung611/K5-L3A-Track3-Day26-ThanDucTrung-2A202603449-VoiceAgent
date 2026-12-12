@@ -79,7 +79,9 @@ flowchart TD
   hỏi kiến thức** và chỉ dùng thông tin tool trả về; `found=false` thì nói câu từ chối cố định rồi
   gợi ý chủ đề khác; câu mơ hồ thì hỏi lại một câu ngắn. Sau tuning thêm quy tắc: tài liệu có
   nhiều mức hoặc nhiều trường hợp thì nói đủ kèm căn cứ, không tự chọn một mức, không suy đoán
-  "mới nhất", "sắp tăng" (sửa lỗi câu lệ phí ở cấu hình #0 và #1).
+  "mới nhất", "sắp tăng" (sửa lỗi câu lệ phí ở cấu hình #0 và #1). Sau đánh giá bằng giọng thêm:
+  mỗi câu hỏi kiến thức mới đều gọi lại tool, và câu STT lạ hoặc vô nghĩa thì hỏi lại
+  (`docs/EVALUATION.md` mục 4 và 6).
 - **Persona** (`AGENT_PERSONA`): chỉ thêm giọng điệu và ranh giới phạm vi (visa, căn cước, thủ tục
   khác → nói rõ và gợi ý liên hệ cơ quan phụ trách). Không đưa kiến thức vào persona.
 - **Tool** (`tools.py::search_knowledge`): trả `found=false` và `results=[]` khi không mục nào đạt
@@ -139,8 +141,8 @@ temperature 0.2 không làm câu ngắn hơn hay nhanh hơn. Tổ hợp chốt �
 | Tình huống | Hành vi mong muốn | Đã kiểm tra? |
 | --- | --- | --- |
 | Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | Offline: 4/4 câu `expect=null` có `found=false` (`voice-agent eval`). Bằng giọng: ✅ 4/4 (giá vàng, thời tiết, visa Nhật, kết hôn với người nước ngoài; `docs/EVALUATION.md` #19–22), không câu nào nêu thông tin ngoài KB |
-| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn | ⚠️ Một phần: cấu hình #1, STT ra "Bánh mất hộ chiếu" → bot hỏi "bánh mất hộ chiếu là gì"; cấu hình #3, "Cháu rồi thì có làm sao không?" → bot hỏi lại. Nhưng khi đánh giá, #18 STT ra "bị chưa từ chối" thì bot trả lời luôn, sai tài liệu (`docs/EVALUATION.md` mục 4) |
-| Người dùng ngắt lời | Bot dừng phát ngay, nghe câu mới; lượt bot bị cắt được ghi `interrupted=true` trong transcript. Dùng tai nghe để bot không tự ngắt vì tiếng loa | ✅ Cấu hình #0: hai lượt bot bị ngắt (`interrupted=true`) khi có tiếng người dùng/ồn lúc bot đang nói. Khi đánh giá: chen "Thôi, mình hỏi lệ phí" lúc bot đang xử lý câu quy trình → log `broadcasting interruption`, bot bỏ câu cũ, trả lời lệ phí. Ngắt lúc bot đang phát tiếng có trong video demo |
+| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn | ⚠️ Một phần: cấu hình #1, STT ra "Bánh mất hộ chiếu" → bot hỏi "bánh mất hộ chiếu là gì"; cấu hình #3, "Cháu rồi thì có làm sao không?" → bot hỏi lại. Nhưng khi đánh giá, #18 STT ra "bị chưa từ chối" thì bot trả lời luôn, sai tài liệu → đã thêm quy tắc vào prompt; phiên `92459406`: STT ra "anh thèm hộ cho cơm ấy", "làm hội chợ mới" → bot hỏi lại cả hai lần ✅ |
+| Người dùng ngắt lời | Bot dừng phát ngay, nghe câu mới; lượt bot bị cắt được ghi `interrupted=true` trong transcript. Dùng tai nghe để bot không tự ngắt vì tiếng loa | ✅ Cấu hình #0: hai lượt bot bị ngắt (`interrupted=true`) khi có tiếng người dùng/ồn lúc bot đang nói. Khi đánh giá: chen "Thôi, mình hỏi lệ phí" lúc bot đang xử lý câu quy trình → log `broadcasting interruption`, bot bỏ câu cũ, trả lời lệ phí. Phiên video `92459406`: bot đang đọc quy trình thì bị chen, dừng sau 4 ms, `interrupted=true`, rồi trả lời câu mới |
 | Provider lỗi 401/429/timeout | `voice-agent check --online` báo key sai (HTTP 401) hoặc hết quota (HTTP 429) trước khi chạy; `voice-agent run` dừng ngay nếu thiếu key | ✅ 401: chạy `check --online` với key giả qua biến môi trường → "key bị từ chối (HTTP 401)", exit 1. 429 và timeout: chưa tái hiện được, chỉ có xử lý trong code (`cli.ping_provider`) |
 | Người dùng im lặng lâu | Bot chờ, không tự nói (chưa làm bài nâng cao D) | ✅ Phiên `af25a33b`: im lặng 15 giây (12:46:57 → 12:47:12), bot không nói gì |
 

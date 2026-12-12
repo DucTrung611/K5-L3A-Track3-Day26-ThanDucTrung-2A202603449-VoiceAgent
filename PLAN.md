@@ -23,8 +23,8 @@ Cập nhật 12/12/2026 (domain đã chốt: **thủ tục cấp hộ chiếu ph
 | `report/README.md` | 🟡 Đã điền người nộp, domain, khai báo AI | Còn link video |
 | `TEAM.md` | — | Làm cá nhân thì để nguyên |
 
-**Việc còn lại cần bạn làm:** quay video demo có cảnh ngắt lời lúc bot đang nói → tải Drive
-→ dán link vào `report/README.md` → push → kiểm tra CI xanh → nộp LMS.
+**Trạng thái cuối:** `voice-agent submission-check` báo "Sẵn sàng nộp bài."; video demo có link
+Drive; đã push. Còn lại: bật Actions trên fork để CI chạy, rồi nộp link repo lên LMS.
 
 ## 1. Nguyên tắc bắt buộc (đọc trước khi làm)
 
