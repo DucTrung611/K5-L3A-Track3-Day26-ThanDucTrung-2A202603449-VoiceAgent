@@ -91,3 +91,11 @@ def test_system_prompt_enforces_voice_and_grounding(base_env):
     assert "Mai" in prompt
     assert SEARCH_KNOWLEDGE in prompt
     assert "markdown" in prompt
+
+
+def test_system_prompt_rules_from_voice_evaluation(base_env):
+    """Quy tắc thêm sau đánh giá bằng giọng (docs/EVALUATION.md mục 4)."""
+    prompt = build_system_prompt(load_config(base_env))
+    assert "gọi lại search_knowledge" in prompt  # #14, #15, #17, #18 trả lời không gọi tool
+    assert "nói đủ" in prompt  # câu lệ phí tự chọn một mức ở cấu hình #0, #1
+    assert "nhận dạng giọng nói sai" in prompt  # #18 STT "bị chưa từ chối"
